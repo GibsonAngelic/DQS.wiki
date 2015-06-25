@@ -13,27 +13,6 @@ individual steps in the process could be better optimized or made more robust. T
 document is to fully define all of the steps currently required to update data for DuPont and to
 determine a definitive and automatable workflow with the work that has already been done.  
 
-###Process  
-
-Kadro Solutions spent two days on-site with Technekes’ primary developer and current
-maintainer of the systems to walk through each step in the process. Each step was analyzed at a
-high-level to better understand data dependencies and unscripted work that would need to be
-built to achieve automation.  
-
-During the analysis a sequenced timeline was revised from earlier discovery to reflect a better
-understanding of timing and dependencies and data flow diagrams were created to capture the
-logical flow.  
-
-Kadro Solutions and Technekes then met with a work flow automation company, Control-M, to
-discuss the feasibility of using their tools to implement the automation. The findings from that
-discovery call were then captured in this document.  
-
-###Summary  
-
-The analysis sessions uncovered several sequencing issues and duplicate re-processing between
-the steps but overall the pieces are in place to achieve automation with the exception of one step
-that is currently run manually using RedGate software. The evaluated tool, Control-M, meets
-and/or exceeds all known requirements for workflow automation for Technekes.   
 
 ##Data Sources  
 
@@ -193,7 +172,7 @@ This is a SAS job called SAS_AgData_Retailer_Standardization_V2 that runs on the
 server.  
 ####AgData Load to TCOL  
 This process loads the AgData into the TCOL application database. The process currently runs at
-5:45am daily. In the list of sub steps for this process, one step refreshes Pioneer data that is only
+5:00am daily. In the list of sub steps for this process, one step refreshes Pioneer data that is only
 updated on a weekly basis. The Pioneer data is later updated as part of a weekly process and
 could be struck from this step.  
 This is a SQL Agent Job called Refresh_Post_AgData_Load that runs on the TCOL Prod DB
