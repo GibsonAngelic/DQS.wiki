@@ -155,7 +155,7 @@ This communication is real-time.
 ####Demand Creation/Outreach Call Results  
 This data set represents the result & data collected during an outreach campaign call. Data is fed
 into GES database via real-time call back from Call Center.  
-####Data Source Exclusions  
+###Data Source Exclusions  
 The following list of data sources are actually transaction-oriented interactions between systems
 and not originators of data.  
 ####AGIIS Entities - End Users  
@@ -203,3 +203,203 @@ server and executes five separate stored procedures:
  refresh_pioneer_sales_structure  
  refresh_loan_structure  
  refresh_chemical_products   
+
+####Received Pioneer Data  
+Pioneer (FIS) uploads four CSV files to the FTP server: Active US, Inactive US, Active
+Canadian, Inactive Canadian. Further discovery is required to determine exactly when the
+Pioneer files are dropped.  
+####Full Refresh of Pioneer Data  
+This process imports and loads the Pioneer growers into the TCOL application database and runs
+weekly on Monday’s at 5:30am on the TCOL Prod DB server.  
+This process is a SQL Agent Job called Import_NFIS_Growers. This job removes the Pioneer
+files from the FTP server and archives them locally on the TCOL Prod DB server. The Job
+consists of three steps:  
+ SSIS job called import_pioneer_us_customers  
+ SSIS job called import_pioneer_ca_customers  
+ Stored Procedure named refresh_growers  
+####Delta Refresh of Pioneer Data  
+This process imports and loads the Pioneer growers into the TCOL application database that
+have been updated from the previous day. The step runs on the TCOL Prod DB server all days
+except Monday at 6:00am. As with the full import, the delta files are removed and archived
+locally on the TCOL Prod DB server as part of the process.  
+This process is a SQL Agent Job called Import_NFIS_Growers_Deltas with one step, an SSIS
+job called Import_pioneer_customer_deltas.  
+####Pioneer Grower Standardization  
+This process standardizes grower names and addresses. After standardization, addresses are
+geocoded. This process is currently run ad-hoc on the Dataflux server.  
+The SAS job executed is called Pioneer_Customer_Standardization  
+####Received Pioneer Retailer File  
+Pioneer (FIS) uploads a CSV file Monday’s at 7am.  
+####Import Pioneer Retailers  
+This process runs on Monday’s at 7:30am on the TCOL Prod DB server and loads the received
+Pioneer retailer file into the Sources database. This process does not remove or archive the
+processed feed file.  
+The process is a single SQL Agent Job import_pioneer_retailers that has one step that executes
+an SSIS package with the exact same name.  
+####Pioneer Retailer Standardization  
+This process runs on Monday’s on the Dataflux server to standardize and geocode retailer
+addresses. The standardized retailer information is stored in the DuPont_Staging database on the
+IgnitionNet server.  
+This process is a SAS job named Pioneer_Retailer_Standardization_V2.  
+
+####Load SAP Retailer Payments  
+This process imports complete payment data into the TC_Sources database and then loads the
+payment data into the TCOL application database. The process runs on the TCOL Prod DB and
+executes every Sunday at 2:00am. The imported file is not removed or archived.  
+This process is a SQL Agent Job called import_r3_payment_weekly that has two separate
+steps:  
+ SSIS Job named import_r3_payments  
+ Stored procedure named refresh_r3_payments  
+####Load SAP Retailer Payments Incremental  
+This process imports daily payment data changes into the TC_Sources database and then loads
+the updated payment data into the TCOL application database. This process runs on the TCOL
+Prod DB and executes Tuesday through Saturday. The imported file is not removed or archived.  
+This process is a SQL Agent Job called import_r3_payment_daily that has two separate steps.  
+ SSIS Job named import_r3_payments  
+ Stored procedure named refresh_r3_payments  
+####Load Pioneer Retail Data  
+This process loads Pioneer retailers and agents into the TCOL application database. The process
+expects the retailers to already be standardized and that the Pioneer sales structure has been
+imported. This process currently runs on Monday’s at 8am on the TCOL Prod DB server.  
+This process is a SQL Agent Job called refresh_post_pioneer_retail_load that has two separate
+steps:  
+ Stored procedure named refresh_retailers  
+ Stored procedure named refresh_pioneer_sales_structure  
+####Receive Pioneer Seed Sales  
+Pioneer (FIS) uploads a CSV file weekly. Need to determine exactly when the file is dropped.  
+####Import Pioneer Seed Sales  
+This process imports the sales data into the TC_Sources database. The process runs on the TCOL
+Prod DB server every Monday at 8:15am. The imported file is not removed or archived.  
+The process is a SQL Agent Job called import_phi_sales_data that executes a single step that is
+a SSIS job with the same name.  
+####Import Pioneer Hierarchy  
+This process imports the operation hierarchy into the TC_Sources database. The process runs on
+the TCOL Prod DB server every Monday at 8:30am. The imported file is not removed or
+archived.  
+The process is a SQL Agent Job called import_phi_operation_hierarchy that executes a single
+step that is a SSIS job with the same name.  
+
+####Import Pioneer Sales Structure  
+This process imports three separate Pioneer files (phi_sales_master, phi_sales_hierarchy, and
+phi_agent_master) into the TC_Sources database. The process runs on the TCOL Prod DB server
+every Monday at 8:00am. The imported files are not removed or archived.  
+The process is a SQL Agent Job called import_phi_sales_structure that executes a single step
+that is a SSIS job with the same name.  
+####Pioneer Operation Hierarchy Standardization  
+This process standardizes the operation hierarchies loaded in TC_Sources and saves them into
+the DuPont_Staging database on IgnitionNet. This process runs on the DataFlux server and is
+currently ad hoc.  
+The process is a SAS job called pioneer_operation_hierarchy_standardization  
+####Load Pioneer Grower Operations  
+This process loads the standardized growers and operations from DuPont_Staging and loads
+them into the TCA application database. This process runs on IgnitionNet and is currently ad
+hoc.  
+The process is a stored procedure called load_pioneer_grower_operations_v7  
+####AgData Grower Sales Processing Part 1  
+This process standardizes the grower sales data from TC_Sources and saves the standardized
+results into the DuPont_Staging database. The process runs on the Dataflux server and is
+currently ad hoc. The process currently also calls customer and operation hierarchy
+standardization but when properly sequenced is unnecessary and can be removed.  
+Location: Dataflux  
+Job Name: agdata.grower_sales_processing_part_1  
+####AgData Grower Sales Processing Part 2  
+This process loads the standardized data from DuPont_Staging to the TCA application database
+(dupont_incentives_v15). This process runs on IgnitionNet and is currently ad hoc. The first step
+should be removed as it is a duplicate of a previous step.  
+This process currently involves some analysis after each step to ensure that the step has executed
+“properly”. The manual checks currently in place need to be documented and converted into
+automated data checks that can be added to the automation workflow.  
+The process is a series of stored procedures.  
+####Load_PioneerGrowerOperations_v7  
+This procedure runs in the TCA application database that can be removed that ensures operation
+data has been loaded.  
+####create_participants_for_unmatched_growers  
+This procedure runs in the DuPont_Staging database that finds all unmatched growers and
+creates new identities into the system. There is a manual quality check to make sure that “too
+many” would not be created as that would indicate a data problem. This analysis is performed
+state-by-state.  
+####participant_territory_refresh_for_latest_batch  
+This procedure runs in the DuPont_Staging database and assigns the newly created growers into
+territories.  
+####populate_incentives_lookups  
+This procedure runs in the DuPont_Staging database and cross-references raw sales source
+versus how TCA identifies the sales (e.g. product, UOM, retailer, grower).  
+####set_incentives_batch_number  
+This procedure runs in the DuPont_Staging database and creates a batch number for all
+matched/valid sales. Unmatched sales stay unmatched.  
+####Reprocess_Snapshot_Tables  
+This procedure runs in the TCA application database and takes a snapshot of current TCA sales
+table for later comparison with new data.  
+####load_pos_transaction_chemical  
+This procedure runs in the DuPont_Staging database and loads chemical sales into the table  
+####TCA_pos_transaction_chemical in the TCA application database.  
+####load_pos_transaction_seed_agdata  
+This procedure runs in the DuPont_Staging database and loads seed sales into the
+tableTCA_pos_transaction_seed_agdata in the TCA application database.  
+####Load_POS_Transactions_Chemical_v3  
+This procedure runs in the TCA application database and loads chemical sales from TCOL into
+the table TCA_pos_transaction_chemical.  
+####Load_POS_Transactions_Seed_v2  
+This procedure runs in the TCA application database and loads seed sales from phi_seed_sales
+into the table TCA_pos_transaction_seed.  
+####Set_SeedRequirement_OverrideFlag  
+This procedure runs in the TCA application database and executes some TCA-specific program
+logic for a specific DuPont program. Not sure why done here versus with other rules engine stuff
+in TCA already.  
+####Archive_POSTransactionReprocess  
+This procedure runs in the TCA application database and moves data from application staging to
+clear out the list of participants to be processed so that the new data in the tables
+TCA_pos_transaction_chemical and TCA_pos_transaction_seed_agdata can be processed.  
+####Reprocess_StageIncentivesBatch  
+This procedure runs in the TCA application database and loads the list of participants to be
+processed from the specified batch. The batches are created as part of the earlier process. This
+procedure will be run for each batch.  
+####Reprocess_StageTCOLParticipants  
+This procedure runs in the TCA application database and loads the list of participants to be
+processed based on TCOL transactions that were added  
+####Reprocess_StageSeedParticipants  
+This procedure runs in the TCA application database and loads the list of participants to be
+processed based on phi_seed_sales that were added  
+####Stage_POS_ParticipantIdsToUpdate  
+This procedure runs in the TCA application database and partitions the participants into smaller
+batches for use when executing the import from the console .NET application instead of the
+single threaded operation within TCA.  
+####Multi-threaded TCA Processing App  
+This process takes the staged participants in the TCA database and completes their import into
+the TCA application tables. This process runs on IgnitionNet and is ad hoc.  
+This process is a .NET application that is executed from a batch file process-incentives.bat. The
+batch file calls one executable named incentives_initialization.exe.  
+####Territory Rep Standardization  
+This process combines DuPont and Pioneer sales territory structures into a single territory
+schema called territory in the TC_Sources database. This process runs on the Dataflux server and
+is ad hoc.  
+The process is a SAS job named territory.representative.standardization.  
+####Territory and Representative Master Refresh  
+This process is currently using a developer tool called RedGate to compare the territory data
+from the staged on DuPont_Staging with the TCA application database. The tool generates the
+necessary add, delete, and update statements to synchronize the TCA application database with
+the incoming changes. This step must be rewritten as a stored procedure so it can be added to the
+workflow automation.  
+####Participant Territory Refresh  
+This process rebuilds the assignments of participants to territories. The process is run on
+IgnitionNet and is ad hoc.  
+####The process currently consists of two stored procedures.  
+####terrdimension_refresh  
+This procedure refreshes a set of hierarchy helper tables based on hierarchy changes.  
+####participant_territory_refresh  
+This procedure wipes out current assignments and reassigns based on hierarchy changes.  
+####Pioneer Agent Master Standardization  
+This process standardizes agents names and addresses and then geocodes all addresses. The
+process runs on the Dataflux server and is ad hoc.  
+The process is a SAS job named pioneer_agent_master_process.  
+####Datamart Refresh  
+This process wipes out the current datamart and repopulates it with data from TCA and
+TC_Sources. This process runs on IgnitionNet and is ad hoc. This process is a series of SQL
+scripts, the details of which have not yet been reviewed.  
+The series of sql scripts are executed within a single batch file named execrefresh.bat.  
+####Tableau Extract  
+This process creates a data export to be loaded into Tableau. The process runs on IgnitionNet and
+is currently ad hoc. Once Tableau has direct access to the Datamart, this process can be replaced
+by executing a Tableau command line application that can refresh its dataset.  
+Information on how to update your data set can be found at:  
+http://onlinehelp.tableausoftware.com/current/pro/online/en-us/extracting_TDE.html  
