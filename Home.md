@@ -28,6 +28,20 @@ advantage of it.
 
 AgData delivers full DuPont data on a daily basis. The source contact is David McCollum.  
 
+| Data set | TCOL | TCA | GES |
+|----------|:------:|:-----:|:---:|:---:|
+|DCP Retailer Hierarchy | x |   |   |
+|DCP Retailer Master    | x | x | x |
+|DCP Retailer EBID Merges |   |   |   |
+|Distributor-to-Retailer EDI Sales (Header)|   |   |   |
+|Distributor-to-Retailer EDI Sales (Detail)|   |   |   |
+|End User Purchase Transactions|   | x | via TCA  |
+|DCP Product Master| x | x |   |
+|DCP Product End Use Assignments|   |   |   |
+|DCP TSA Territory Alignment|   | x | x |
+|DCP Land Mgmt Territory Alignment|   |   |   |
+|DCP Sales Representative Master| x | x | x |
+|DCP RAM Territory Alignment| x | x | x |
 ####DCP Retailer Hierarchy  
 This data describes the organizational hierarchy for DuPont retailers.
 ####DCP Retailer Master  
@@ -39,7 +53,8 @@ could be used to keep retailer information up-to-date but is not currently used 
 process.  
 ####Distributer-to-Retailer EDI Sales (Detail + Header)  
 The distributor-to-retailer sales data is not currently used by any system and is not processed.
-End User Purchase Transactions (EDI/DD/etc). This is line item sales information that is feed to TCA for calculating program rebates. The sales information must feed through a SAS job to align the sales data with known grower accounts.  
+####End User Purchase Transactions (EDI/DD/etc).  
+This is line item sales information that is feed to TCA for calculating program rebates. The sales information must feed through a SAS job to align the sales data with known grower accounts.  
 ####DCP Product Master
 This is the list of DuPont products. This data feeds directly to TCOL.
 ####DCP Product End Use Assignments
