@@ -64,7 +64,7 @@ NA Market Information delivers full Pioneer data weekly. The source contact is B
 
 | Data set | TCOL | TCA | GES | Description |
 |----------|:------:|:-----:|:---:|---|
-|Pioneer Operations-to-BP Hierarchy |   | x | x | Describes how BPs are connected into operations and is used to determine if growers qualify for rebates in TCA and for marketing campaigns in GES. |
+|Pioneer Operations-to-BP Hierarchy |   | x | x | Describes how BPs are combined into operations and is used to determine if growers qualify for rebates in TCA and for marketing campaigns in GES. |
 |PHI Operations Seed Units Sales Summary|   | x | Via TCA | List of products sales by operation. |
 |Pioneer Sales Representative Master|   | x |   | List of Pioneer sales reps. |
 |Pioneer Agent Master|   | x |   | List of Pioneer agents. |
