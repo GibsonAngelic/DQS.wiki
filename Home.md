@@ -1,175 +1,100 @@
-##DuPont Feed Automation  
+#DuPont Feed Automation  
 
 ####Audience  
 
-This document is intended to serve as reference material for the Technekes internal development
-team.  
+Technekes internal development team.  
 
 ####Objectives  
 
-The intent of this document is to capture the specifics of how to fully automate the data feed
-process for the TCA and TCOL DuPont applications. This document does not reflect how
-individual steps in the process could be better optimized or made more robust. The focus of this
-document is to fully define all of the steps currently required to update data for DuPont and to
-determine a definitive and automatable workflow with the work that has already been done.  
+- Capture the specifics of how to fully automate the data feed process for the TCA and TCOL DuPont applications.  
+- Fully define all of the steps currently required to update data for DuPont and to determine a definitive and automatable workflow with the work that has already been done.  
 
 
-###Data Sources  
+##Data Sources  
 
-Technekes provided a spreadsheet identifying 32 data sources that currently make up the DuPont
-system. Technekes identifies each data set as a source so a single data feed from one source is
-currently viewed as multiple data sources. Transaction-oriented communications are also listed
-as data sources. For the purposes of automation, it is important to make the distinction between
-data sources, transactions and data sets. This section identifies each data source, the data sets
-associated with that source, the purpose of that data, and the downstream systems that take
-advantage of it.  
+32 data sources currently make up the DuPont system. This section identifies each data source, the data sets associated with that source, the purpose of that data, and the downstream systems that take advantage of it.  
 
 ####AgData  
 
 AgData delivers full DuPont data on a daily basis. The source contact is David McCollum.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|DCP Retailer Hierarchy | x |   |   |
-|DCP Retailer Master    | x | x | x |
-|DCP Retailer EBID Merges |   |   |   |
-|Distributor-to-Retailer EDI Sales (Header)|   |   |   |
-|Distributor-to-Retailer EDI Sales (Detail)|   |   |   |
-|End User Purchase Transactions|   | x | via TCA  |
-|DCP Product Master| x | x |   |
-|DCP Product End Use Assignments|   |   |   |
-|DCP TSA Territory Alignment|   | x | x |
-|DCP Land Mgmt Territory Alignment|   |   |   |
-|DCP Sales Representative Master| x | x | x |
-|DCP RAM Territory Alignment| x | x | x |
-#####*DCP Retailer Hierarchy*  
-This data describes the organizational hierarchy for DuPont retailers.
-#####*DCP Retailer Master*  
-This data describes the complete list of DuPont retailers. The retailers are standardized with a
-SAS job and sent to both TCA and TCOL.  
-#####*DCP Retailer EBID Merges*  
-This data describes how retailer accounts have been modified from their original setup. This data
-could be used to keep retailer information up-to-date but is not currently used by any system or
-process.  
-#####*Distributer-to-Retailer EDI Sales (Detail + Header)*  
-The distributor-to-retailer sales data is not currently used by any system and is not processed.
-#####*End User Purchase Transactions (EDI/DD/etc)*  
-This is line item sales information that is feed to TCA for calculating program rebates. The sales information must feed through a SAS job to align the sales data with known grower accounts.  
-#####*DCP Product Master*
-This is the list of DuPont products. This data feeds directly to TCOL.
-#####*DCP Product End Use Assignments*
-This data is not currently used and during discovery its purpose was not discussed.
-#####*DCP TSA Territory Alignment*
-This data represents the sales rep territory alignment for seeds sales. This data feeds into TCA
-and GES.
-#####*DCP Land Mgmt Territory Alignment*
-This data is not currently used as none of the applications are currently considered with the land
-management aspect of DuPont's business.
-#####*DCP Sales Representative Master*
-This data links individual sales reps to the respective territories and is used in TCOL and TCA.
-#####*DCP RAM Territory Alignment*
-This data represents the sales rep territory alignment for chemical sales. This data feeds into
-TCOL, TCA, and GES.  
+| Data set | TCOL | TCA | GES | Description
+|----------|:------:|:-----:|:---:|---|
+|DCP Retailer Hierarchy | x |   |   | Describes the organizational hierarchy for DuPont retailers. |
+|DCP Retailer Master    | x | x | x | Describes the complete list of DuPont retailers, standardized with a SAS job. |
+|DCP Retailer EBID Merges |   |   |   | Describes how retailer accounts have been modified from their original setup. Not currently used by any system or process. |
+|Distributor-to-Retailer EDI Sales (Header)|   |   |   | Distributor-to-retailer sales data is not currently used by any system and is not processed. |
+|Distributor-to-Retailer EDI Sales (Detail)|   |   |   | Distributor-to-retailer sales data is not currently used by any system and is not processed. |
+|End User Purchase Transactions|   | x | via TCA  | Line item sales information that is fed to TCA for calculating program rebates - fed through a SAS job to align the sales data with known grower accounts. |
+|DCP Product Master| x | x |   | List of DuPont products. |
+|DCP Product End Use Assignments|   |   |   | Not currently used. |
+|DCP TSA Territory Alignment|   | x | x | Represents the sales rep territory alignment for seed sales. |
+|DCP Land Mgmt Territory Alignment|   |   |   | Not currently used. Current applications do not consider the land management aspect of DuPont's business.|
+|DCP Sales Representative Master| x | x | x | Links individual sales reps to the respective territories. |
+|DCP RAM Territory Alignment| x | x | x | Represents the sales rep territory alignment for chemical sales. |
+  
 ####FIS  
 FIS delivers full Pioneer data on a weekly basis and incremental data on a daily basis. The source
 contact is Jim Thrasher.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|Pioneer Retailer Master | x |   |   |
-|Pioneer Customer Account Master (US)    | x | x | x |
-|Pioneer Customer Account Master (Canada) | x |   |   |
-|Pioneer Product Master|   |   |   |
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|Pioneer Retailer Master | x |   |   | List of retailers selling seed. |
+|Pioneer Customer Account Master (US)    | x | x | x | List of US growers. |
+|Pioneer Customer Account Master (Canada) | x |   |   | List of Canadian growers. |
+|Pioneer Product Master|   |   |   | List of Pioneer products. |
 #####*Pioneer Retailer Master*  
-This data is the list of retailers that are selling seeds. This data must be combined with the
-DuPont data to get a single list of retailers. Currently there is duplication between Pioneer and
-DuPont. To resolve duplications, DuPont currently calls Technekes and Technekes performs a
-manual merge process to combine the records. The additional retailers picked from this data are
-fed into TCOL.
+This data must be combined with the DuPont data to get a single list of retailers. Currently there is duplication between Pioneer and DuPont. To resolve duplications, DuPont currently calls Technekes and Technekes performs a
+manual merge process to combine the records. The additional retailers picked from this data are fed into TCOL.
 #####*Pioneer Customer Account Master (US)*  
-This data is the list of US growers. A job pulls End User Purchase Transactions from
-AgData, matches the grower information on sales transactions against the customer information
-in this data set, and supplies the data to TCOL, TCA, and GES.
-#####*Pioneer Customer Account Master (Canada)*  
-This data is the list of Canadian growers and currently sent to TCOL. 
+A job pulls End User Purchase Transactions from AgData, matches the grower information on sales transactions against the customer information in this data set, and supplies the data to TCOL, TCA, and GES.  
 #####*Pioneer Product Master*  
-This data is the list of Pioneer products. These products could be potentially used in all systems
-as the source master for PHI products, but are not currently required and have thus not been
-integrated.  
+These products could be potentially used in all systems as the source master for PHI products, but are not currently required and have thus not been integrated.  
 ####SAP  
 SAP delivers complete retailer payment information on a weekly basis and incremental data on a
 daily basis. The source contact is Jim Thrasher.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|SAP R3 Retailer Payments | x |   |   |
-#####*SAP R3 Retailer Payments*  
-This data is the list of payments made by growers. This data is used to determine if growers still
-have available financing for additional purchases within the TCOL system.  
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|SAP R3 Retailer Payments | x |   |   | List of payments made by growers used to determine if growers still have available financing for additional purchases within the TCOL system.|
+  
 
 ####NA Market Information  
 NA Market Information delivers full Pioneer data weekly. The source contact is Ben Ensor.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|Pioneer Operations-to-BP Hierarchy |   | x | x |
-|PHI Operations Seed Units Sales Summary|   | x | Via TCA |
-|Pioneer Sales Representative Master|   | x |   |
-|Pioneer Agent Master|   | x |   |
-|Pioneer Sales Organization Hierarchy|   | x |   |
-
-#####*Pioneer Operation-to-BP Hierarchy*  
-This data describes how growers are connected into operations and is used to determine if
-growers qualify for rebates in TCA and for marketing campaigns in GES.  
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|Pioneer Operations-to-BP Hierarchy |   | x | x | Describes how BPs are connected into operations and is used to determine if growers qualify for rebates in TCA and for marketing campaigns in GES. |
+|PHI Operations Seed Units Sales Summary|   | x | Via TCA | List of products sales by operation. |
+|Pioneer Sales Representative Master|   | x |   | List of Pioneer sales reps. |
+|Pioneer Agent Master|   | x |   | List of Pioneer agents. |
+|Pioneer Sales Organization Hierarchy|   | x |   | Hierarchy of Pioneer agents and sales reps.
+ 
 #####*PHI Operation Seed Unit Sales Summary*  
-This data is the list of product sales by operation. This data is provided at the operation level and
-fed into the TCA system. A separate Ruby process extracts this data from TCA and imports it
-into GES.  
-#####*Pioneer Sales Representative Master*  
-This is the list of Pioneer sales reps and feeds directly into the TCA system.  
-#####*Pioneer Agent Master*  
-This is the list of Pioneer agents and feeds directly into the TCA system.  
-#####*Pioneer Sales Organization Hierarchy*  
-This is the hierarchy of the agents and sales reps and feeds directly into the TCA system.  
+A separate Ruby process extracts this data from TCA and imports it into GES.  
+
 ####TCA  
 Data that is sourced within the TCA system is not systematically made available to the other
 systems.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|TCA Payment Groupings |   |   |   |
-|TCA Payments|   |   | x |
-|TCA Paper Submissions|   |   |   |
-|TCA Composite Sales Information|   |   | x |
-#####*TCA Payment Groupings*  
-Operations/payment groupings can be created directly in TCA. When created in the TCA they
-are never overridden by incoming data feeds. These operation groupings are not currently
-represented in any other system.  
-#####*TCA Payments*  
-The TCA system allows for administrators to adjust which operations the purchases are assigned
-to. The alignment of the purchases feeds into the payments to operations. The Payments
-information is currently manually pulled directly from TCA into GES through a Ruby
-application.  
-#####*TCA Paper Submissions*  
-In addition to the automated payment feeds received, TCA administrators can key faxed/emailed
-payment records into the system.  
-#####*TCA Composite Sales Information*  
-TCA combines the automated payment and operation data with administrative operation
-overrides and paper submissions to create composite sales information. This information is
-currently manually pulled from TCA by GES through a Ruby application.  
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|TCA Payment Groupings |   |   |   | Operations-to-payment groupings created directly in TCA. Never overridden by incoming data feeds. Operation groupings are not currently represented in any other system. |
+|TCA Payments|   |   | x | Administrator-adjusted purchases to operations. |
+|TCA Paper Submissions|   |   |   | Administrator-entered payment records (faxed or emailed). |
+|TCA Composite Sales Information|   |   | x | Combined automated payment and operation data with administrative operation overrides and paper submissions to create composite sales information. |
+
 ####TCOL  
 Data that is sourced within the TCOL system is not systematically made available to other
 systems.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|TCOL Product Information |   | x |   |
-|TCOL End User Transactions|   | x |   |
-|TCOL Retailer Information|   | x |   |
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|TCOL Product Information |   | x |   | TCOL administrator-created products to complete a sale. |
+|TCOL End User Transactions|   | x |   | TCOL administrator-completed financing requests. |
+|TCOL Retailer Information|   | x |   | Combination of DuPont and Pioneer retailers. |
 #####*TCOL Product Information*  
-The TCOL system allows administrators to create products on the fly to complete a sale. TCOL
-products are manually pulled into TCA as TCA requires additional products or when TCOLcreated
-products are not properly mapped into TCA products.  
+TCOL products are manually pulled into TCA as TCA requires additional products or when TCOL-created products are not properly mapped into TCA products.  
 #####*TCOL End User Transactions*  
 The TCOL system allows administrators to complete financing requests directly in the system.
 The corresponding sales information is fed to TCA via a set of scripts run manually.  
@@ -180,12 +105,11 @@ fed to TCA via a set of scripts run manually.
 The Call Center Application makes a web service call to GES to update outreach call results.
 This communication is real-time.  
 
-| Data set | TCOL | TCA | GES |
-|----------|:------:|:-----:|:---:|:---:|
-|Demand Creation/Outreach Call Results |   |   | x |
+| Data set | TCOL | TCA | GES | Description |
+|----------|:------:|:-----:|:---:|---|
+|Demand Creation/Outreach Call Results |   |   | x | Represents the result & data collected during an outreach campaign call.|
 #####*Demand Creation/Outreach Call Results*  
-This data set represents the result & data collected during an outreach campaign call. Data is fed
-into GES database via real-time call back from Call Center.  
+Data is fed into GES database via real-time call back from Call Center.  
 
 ####Data Source Exclusions  
 The following list of data sources are actually transaction-oriented interactions between systems
@@ -200,7 +124,7 @@ occasions as a potential source and destination for data, but to date has not be
 This is an integration for Southern States that allows DuPont financing to appear as an option for
 tender/payment in Southern States POS systems.  
 
-###System Analysis  
+##System Analysis  
 DuPont feed processing has two cycles, one that runs daily Tuesday – Sunday and a second that
 runs each Monday. Each step in the process was analyzed to determine when it can run based on
 data received from the customer and dependencies on other steps in the process.  
